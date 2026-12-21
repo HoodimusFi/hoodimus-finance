@@ -1,0 +1,55 @@
+/* hoodimus.finance: gold header buttons and the dashboard */
+
+/* Gold: a dark plate with a gold rim, gold type and a warm glow that breathes. The page you are on fills solid. */
+.gold{--au1:#ffe7a0;--au2:#f2c35a;--au3:#b8862b;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border-radius:11px;
+  font-weight:600;font-size:14px;letter-spacing:.01em;text-decoration:none;white-space:nowrap;color:var(--au1);
+  background:radial-gradient(120% 140% at 50% -20%,#f2c35a2e,transparent 60%),#17140d;border:1px solid #f2c35a9c;
+  box-shadow:inset 0 1px 0 #ffe7a033,0 0 0 1px #00000066,0 0 12px #f2c35a59,0 0 30px -4px #f2c35a3d;
+  text-shadow:0 0 10px #f2c35a8c;animation:au-breathe 3.6s ease-in-out infinite;transition:transform .15s,border-color .2s,color .2s}
+.gold::before{content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,#fff4cf55 48%,transparent 62%) -160% 0/250% 100% no-repeat;animation:au-sweep 5.5s ease-in-out infinite}
+.gold:hover{color:#fff6d6;border-color:var(--au2);transform:translateY(-1px);box-shadow:inset 0 1px 0 #ffe7a055,0 0 0 1px #00000066,0 0 18px #f2c35a99,0 0 46px -2px #f2c35a66}
+.gold:active{transform:translateY(0)}
+.gold:focus-visible{outline:2px solid var(--au2);outline-offset:3px}
+.gold[aria-current]{color:#1d1607;text-shadow:0 1px 0 #fff3c466;background:linear-gradient(180deg,var(--au1),var(--au2) 55%,var(--au3));border-color:#ffe7a0}
+.btn.gold{min-height:40px}
+@keyframes au-breathe{0%,100%{box-shadow:inset 0 1px 0 #ffe7a033,0 0 0 1px #00000066,0 0 10px #f2c35a4d,0 0 26px -4px #f2c35a33}50%{box-shadow:inset 0 1px 0 #ffe7a044,0 0 0 1px #00000066,0 0 16px #f2c35a80,0 0 40px -2px #f2c35a55}}
+@keyframes au-sweep{0%,55%{background-position:-160% 0}100%{background-position:160% 0}}
+@media (max-width:640px){.nvr{gap:6px}.gold{min-height:36px;padding:0 10px;font-size:13px}}
+@media (max-width:420px){.nvr .ib{display:none}}
+@media (prefers-reduced-motion:reduce){.gold,.gold::before{animation:none}}
+
+/* dashboard */
+.db-st{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.db-live{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
+.db-live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.db-live[data-s=live]{color:var(--ink)}
+.db-live[data-s=live]::before{background:var(--lime);box-shadow:0 0 0 3px #c9f26b22}
+.db-live[data-s=offline]::before{background:var(--bad)}
+.db-met{margin:0}
+.db-met small{display:block;margin-top:3px;font-size:12px;color:var(--dim);line-height:1.35}
+.db-met dd{font-size:20px;line-height:1.2}
+.db-chain{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.db-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.db-c{padding:22px;display:flex;flex-direction:column;gap:16px}
+.db-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.db-h h3{margin:0;font-size:28px;line-height:1}
+.db-more{font-size:14px;color:var(--mute);text-decoration:none}
+.db-more:hover{color:var(--ink)}
+.db-c .pg-met{grid-template-columns:repeat(3,minmax(0,1fr))}
+.db-t{width:100%;border-collapse:collapse;font-size:14px}
+@media (min-width:601px){
+  .db-t th{text-align:left;font-weight:400;font-size:12px;color:var(--dim);padding:0 8px 8px 0;border-bottom:1px solid var(--line)}
+  .db-t td{padding:9px 8px 9px 0;border-bottom:1px solid #ffffff0a;vertical-align:baseline}
+}
+.db-t a{text-decoration:none}
+.db-t a:hover{text-decoration:underline}
+.db-act{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.db-act li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:9px 0;border-bottom:1px solid #ffffff0a;font-size:14px}
+.db-act li .mute{margin-left:auto;font-size:12px}
+.db-addr{margin:0;display:flex;gap:8px;align-items:center}
+.db-addr a{text-decoration:none}
+.db-wait{margin:0;font-size:14px}
+.tag.bad{background:#ff6b6b1f;color:var(--bad)}
+@media (max-width:1060px){.db-g{grid-template-columns:minmax(0,1fr)}.db-chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.db-c .pg-met{grid-template-columns:repeat(2,minmax(0,1fr))}.db-c .pg-met div:last-child:nth-child(odd){grid-column:1/-1}.db-c{padding:16px}.db-h h3{font-size:24px}}
