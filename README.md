@@ -25,6 +25,7 @@ This repository is the whole project: the static site that runs at hoodimus.fina
 
 | Page | What you can do there |
 | --- | --- |
+| **Dashboard** | One page read live from the chain: L2 and L1 blocks, the ETH price, gas, pool liquidity and 24h volume, hoods, keys outstanding and fees, the latest HoodimusKeys events, and for a connected wallet its balances, keys, claimable shares and Uniswap positions. |
 | **Terminal** | Split one deposit into up to 60 Uniswap v3 or v4 ranges around the live price, preview them, then mint them all with one signature. |
 | **Markets** | Browse every Uniswap pool on the chain that GeckoTerminal lists. Prices for the built-in markets are read from the pool itself, and candles are built from on-chain `Swap` logs. |
 | **Hoods** | Found a hood, buy and sell its keys, pledge positions to it, claim your share of its fees and write to its notes. |
@@ -148,7 +149,7 @@ The Uniswap and token contracts they use on Robinhood Chain all hold code. Each 
 
 ```
 index.html              every page of the site; the hash router shows one at a time
-css/                    site.css (layout), pages.css, chain.css (wallet, hoods, keys), gfx.css (3D)
+css/                    site.css (layout), pages.css, chain.css (wallet, hoods, keys), dash.css (Dashboard, gold buttons), gfx.css (3D)
 js/config.js            chain id, RPCs, contract addresses, built-in markets
 js/chain.js             JSON-RPC with rate limiting, multicall, logs, wallets (EIP-6963), simulate-then-send
 js/abi.js               ABIs and creation bytecode of the hoodimus contracts
@@ -156,6 +157,7 @@ js/keys.js              HoodimusKeys client: subjects, quotes, trades, members, 
 js/ladder.js            the Terminal: range layout, TickMath/LiquidityAmounts in BigInt, v3 and v4 mints
 js/hoods.js             hood list, key staircase, hood panel
 js/pages.js             Stakes, Traders, Notes, Activity, Manual, Contracts
+js/dash.js              the Dashboard
 js/launch.js            the Launch page
 js/stocks.js            Equities: stock tokens and their Chainlink feeds
 js/borough.js, gfx.js, field.js   the 3D Borough, hero and background, in three.js r128
@@ -205,6 +207,10 @@ Then open `http://127.0.0.1:4663`.
 - To point reads at a local fork, set `localStorage['hb.rpc']` to the fork's URL.
 - To try undeployed contracts, set `localStorage['hb.deploy']` to their addresses.
 - The production CSP only allows the RPCs listed in `vercel.json`.
+
+### If your wallet cannot send on Robinhood Chain
+
+Some networks answer DNS for `rpc.mainnet.chain.robinhood.com` with a block page (in Indonesia, Internet Positif does). A wallet that has that host as its Robinhood Chain RPC then cannot estimate gas or send, while the site, which reads through drpc, looks fine. The site asks the wallet for a block number after you connect. If that fails, the wallet panel shows **Give my wallet a working RPC**, which suggests `https://robinhood.drpc.org` to the wallet. You can also set that RPC yourself in the wallet's network settings. Reads on the site try drpc first and move to the official host when drpc is busy.
 
 To release, `sh scripts/release.sh .release` writes the tree from the last commit with every script and stylesheet URL stamped `?v=<commit>`, so browsers fetch new code on each deploy while the files can be cached for a year. Deploy that folder to any static host. hoodimus.finance runs on Vercel.
 
