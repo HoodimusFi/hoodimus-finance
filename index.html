@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hoodimus.finance</title>
+<meta name="claude:search" content="hoodimus.finance is a DeFi web app on Robinhood Chain (chain id 4663), laid out as separate pages reached from the top nav: Terminal (a ladder of up to 60 Uniswap v3 or v4 ranges minted in one signature, from live pool prices), Markets (pools from GeckoTerminal with on-chain candles), Hoods (groups of up to 64 wallets with a key market on a squared bonding curve), Borough (a 3D glyph city of hoods), Stakes, Traders, Notes, Launch (a coin and its own Uniswap v3 pool in one transaction), Equities (stock tokens priced by Chainlink feeds) and Manual with the contracts. Wallets connect through EIP-6963. Header carries a $HOODIMUS silver plate and links to X and GitHub (github.com/HoodimusFi); footer reads 2026 Hoodimus Builders Club.">
+<meta name="description" content="Laddered Uniswap liquidity, hoods, key markets and a launchpad on Robinhood Chain.">
+<link rel="canonical" href="https://hoodimus.finance/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#131417">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hoodimus.finance">
+<meta property="og:title" content="hoodimus.finance: laddered liquidity, hoods and launches on Robinhood Chain">
+<meta property="og:description" content="Ladder Uniswap v3 and v4 ranges in one signature, pool positions into hoods with key markets, and launch a coin into its own pool. Live on Robinhood Chain, chain id 4663.">
+<meta property="og:url" content="https://hoodimus.finance/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@HoodimusFi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/chain.css">
+<link rel="stylesheet" href="css/gfx.css">
+<link rel="stylesheet" href="css/pages.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap nvi">
+    <a class="brand" href="#top" aria-label="hoodimus.finance, back to top">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 2.5h19v19h-19zM8 8h8v8H8zM2.5 2.5 8 8M21.5 2.5 16 8M2.5 21.5 8 16M21.5 21.5 16 16"/></svg>
+      <span class="bn">hoodimus</span><span class="bt">.finance</span>
+    </a>
+    <a class="plate" href="https://ponsfamily.com/launchpad/0x31b1ed1236924226a9b6766db557289625321373" target="_blank" rel="noopener" title="Buy $HOODIMUS on ponsfamily.com" aria-label="Buy $HOODIMUS on ponsfamily.com"><span>$HOODIMUS</span></a>
+    <button class="ca" id="ca" type="button" data-ca="0x31b1ED1236924226a9B6766dB557289625321373" title="Copy the $HOODIMUS contract address: 0x31b1ED1236924226a9B6766dB557289625321373" aria-label="Copy the $HOODIMUS contract address"><b>CA</b><span>0x31b1…1373</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v13H8zM5 3h11v3H7v11H5z"/></svg></button>
+    <nav class="links scroll" aria-label="Sections">
+      <a href="#ladder">Terminal</a><a href="#markets">Markets</a><a href="#hoods">Hoods</a><a href="#borough">Borough</a><a href="#stakes">Stakes</a><a href="#traders">Traders</a><a href="#notes">Notes</a><a href="#launch">Launch</a><a href="#equities">Equities</a><a href="#manual">Manual</a>
+    </nav>
+    <div class="nvr">
+      <a class="ib" href="https://x.com/HoodimusFi" target="_blank" rel="noopener" aria-label="hoodimus on X" title="@HoodimusFi on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a>
+      <a class="ib" id="gh" href="https://github.com/HoodimusFi" target="_blank" rel="noopener" aria-label="hoodimus on GitHub" title="HoodimusFi on GitHub: the site and contract source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a>
+      <button class="btn" id="connect" type="button">Connect</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap">
+    <h1>Laddered liquidity, <em>run by hoods.</em></h1>
+    <p class="lede">Split one price range into as many as sixty Uniswap bins and mint them all on Robinhood Chain with a single signature. Pledge the positions to your hood, trade its keys, and watch its district rise on the Borough.</p>
+    <a class="pill" href="#borough"><b>Borough</b><span id="pillt">Reading the ground</span><span aria-hidden="true">→</span></a>
+
+    <div class="term card" id="ladder">
+      <div class="tabs" role="tablist" aria-label="Terminal">
+        <button type="button" role="tab" id="tab-build" data-tab="build" class="on" aria-selected="true">Ladder</button>
+        <button type="button" role="tab" id="tab-pos" data-tab="pos" aria-selected="false">Positions <span class="cnt" id="poscnt">0</span></button>
+        <span class="tabnote" id="poolnote"></span>
+      </div>
+      <div class="tp" id="tp-build">
+        <div class="ctl">
+          <label class="fld"><span class="fl">Market</span><select id="pool"></select></label>
+          <div class="now"><span class="fl">Price now</span><b id="pnow" class="serif">—</b><span id="punit" class="mute"></span></div>
+          <div class="fld">
+            <span class="fl">Range</span>
+            <div class="mm">
+              <label><span>Min</span><input id="pmin" type="number" inputmode="decimal" step="any" min="0"></label>
+              <span class="dash" aria-hidden="true">–</span>
+              <label><span>Max</span><input id="pmax" type="number" inputmode="decimal" step="any" min="0"></label>
+            </div>
+            <div class="pre" role="group" aria-label="Range presets">
+              <button type="button" data-pre="5">±5%</button><button type="button" data-pre="10">±10%</button><button type="button" data-pre="25">±25%</button><button type="button" data-pre="below">Below</button><button type="button" data-pre="above">Above</button>
+            </div>
+          </div>
+          <label class="fld"><span class="fl">Bins <b id="binsv">24</b> <span class="mute" id="binsc"></span></span><input id="bins" type="range" min="2" max="60" value="24"></label>
+          <div class="seg" role="radiogroup" aria-label="Shape">
+            <label><input type="radio" name="shape" id="sh-spot" value="spot" checked><span>Spot</span></label>
+            <label><input type="radio" name="shape" id="sh-curve" value="curve"><span>Curve</span></label>
+            <label><input type="radio" name="shape" id="sh-bidask" value="bidask"><span>Bid-Ask</span></label>
+          </div>
+          <p class="note" id="shapenote"></p>
+          <div class="amts">
+            <label class="fld amt"><span class="fl" id="a0l">ETH</span><input id="a0" type="number" inputmode="decimal" step="any" min="0" value="1"></label>
+            <label class="fld amt"><span class="fl" id="a1l">USDG</span><input id="a1" type="number" inputmode="decimal" step="any" min="0" value="1500"></label>
+          </div>
+          <p class="sum" id="lsum"></p>
+          <button class="btn pri wide" id="review" type="button">Review ladder</button>
+        </div>
+        <div class="stage" id="lstage">
+          <div class="views" role="group" aria-label="Camera"><button type="button" data-v="front">Front</button><button type="button" data-v="iso">Iso</button><button type="button" data-v="top">Top</button></div>
+          <div class="walk"><button class="btn sm" id="walk" type="button">Walk 7 days of price</button><span id="walkst">Drag the pale handles to move the range. Drag elsewhere to orbit.</span></div>
+          <div class="tip" id="ltip" hidden></div>
+        </div>
+      </div>
+      <div class="tp" id="tp-pos" hidden><div id="poslist"></div></div>
+    </div>
+
+    <div class="stats">
+      <p class="big"><span id="stpl" class="serif">—</span> <em id="stem">reading Robinhood Chain</em></p>
+      <p class="chips mono" id="chips"></p>
+      <p class="src" id="stsrc">Asking Robinhood Chain (4663) for its latest block.</p>
+    </div>
+    <p class="hint">The figure behind this page is a tesseract, a cube in four dimensions. Drag any empty space here to turn it through the fourth axis; colour shows how far along w each edge sits.</p>
+  </div>
+  <div class="ticker" aria-label="Swaps on Robinhood Chain, live"><div class="wrap tkw"><span class="live mono"><i></i>Live</span><div class="tkv"><div class="tkt" id="tk"></div></div></div></div>
+</section>
+
+<section class="band" id="anatomy">
+  <div class="wrap">
+    <div class="sh"><h2>One range, <em>one signature.</em></h2><a class="btn sm" href="#manual">Manual →</a></div>
+    <p class="sub">These rows follow the ladder you are building above, step by step, from the prices you type to the transaction you sign.</p>
+    <div class="card rows" id="rows"></div>
+  </div>
+</section>
+
+<section class="band" id="hoods">
+  <div class="wrap">
+    <div class="sh"><h2>Hoods, <em>ranked by depth.</em></h2><button class="btn sm" id="found" type="button">Found a hood</button></div>
+    <p class="sub">A hood is up to 64 wallets pooling their Uniswap positions. Rank is the liquidity its members pledge. Every hood has a key market on a fixed curve, and one key opens its posts.</p>
+    <div class="hgrid">
+      <div class="card board">
+        <div class="bctl">
+          <input id="hq" type="search" placeholder="Search hoods" aria-label="Search hoods" autocomplete="off">
+          <select id="hsort" aria-label="Sort hoods"><option value="pl">Most pledged</option><option value="key">Most keys</option><option value="early">Early seats first</option></select>
+        </div>
+        <div class="scroll"><table class="stack" id="htab"><thead><tr><th>#</th><th>Hood</th><th>Seats</th><th>Pledged</th><th>Ground</th><th>Next key, ETH</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">Early marks a hood with fewer than 8 seats taken whose keys have never passed supply 25.</p>
+      </div>
+      <div class="card hp" id="hp">
+        <div class="hph"><span class="hsw" id="hsw"></span><div><h3 id="hname" class="serif">—</h3><p class="mute" id="hown"></p></div><span class="tag" id="hearly" hidden>early</span></div>
+        <dl class="hm" id="hmet"></dl>
+        <button class="btn pri wide" id="hfound" type="button" hidden>Found the first hood</button>
+        <div class="kstage" id="kstage"><p class="kcap" id="kcap"></p><div class="tip" id="ktip" hidden></div></div>
+        <div class="trade">
+          <div class="seg sm" role="radiogroup" aria-label="Side">
+            <label><input type="radio" name="kside" id="ks-buy" value="buy" checked><span>Buy</span></label>
+            <label><input type="radio" name="kside" id="ks-sell" value="sell"><span>Sell</span></label>
+          </div>
+          <div class="step"><button type="button" id="kminus" aria-label="One key fewer">−</button><input id="kamt" type="number" min="1" max="1000" value="1" inputmode="numeric" aria-label="Number of keys"><button type="button" id="kplus" aria-label="One key more">+</button></div>
+        </div>
+        <dl class="quote" id="kq"></dl>
+        <button class="btn pri wide" id="ktrade" type="button">Buy 1 key</button>
+        <p class="why" id="kwhy"></p>
+        <div class="chat">
+          <h4>Posts <span class="mute">public, permanent, one key to write</span></h4>
+          <ol id="posts"></ol>
+          <form id="pform"><textarea id="ptext" rows="2" maxlength="280" aria-label="Write a post"></textarea><button class="btn" id="psend" type="submit">Post</button></form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="borough" id="borough">
+  <div class="wrap">
+    <div class="sh"><h2>The Borough, <em>drawn in liquidity.</em></h2></div>
+    <p class="sub">Each hex is a slice of the Uniswap liquidity on Robinhood Chain. A hood holds ground in proportion to what its members pledge, and its towers rise where its positions are deepest. Free ground is liquidity no hood has claimed. Scrub back through thirty days to watch the map redraw.</p>
+  </div>
+  <div class="bstage" id="bstage">
+    <div class="bctl2"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" id="bspin" aria-pressed="true">Turning</button></div>
+    <div class="tip" id="btip" hidden></div>
+  </div>
+  <div class="wrap">
+    <div class="scrub">
+      <button class="btn" id="bplay" type="button">Play 30 days</button>
+      <input id="bday" type="range" min="0" max="29" value="29" aria-label="Day on the Borough">
+      <div class="bread"><b id="bdate" class="serif">Today</b><span id="bfree" class="mute"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="launch">
+  <div class="wrap">
+    <div class="sh"><h2>Launch a coin <em>into a real pool.</em></h2></div>
+    <p class="sub">One transaction deploys the token, opens a Uniswap v3 pool against whatever you choose, and seeds it across the full range. No bonding curve and nothing to graduate from: it trades from the block it is born in.</p>
+    <div class="lgrid">
+      <form class="card lform" id="lform" novalidate>
+        <div class="two">
+          <label class="fld"><span class="fl">Name</span><input id="lname" type="text" maxlength="64" value="Moth" autocomplete="off"></label>
+          <label class="fld"><span class="fl">Symbol</span><input id="lsym" type="text" maxlength="16" value="MOTH" autocomplete="off"></label>
+        </div>
+        <label class="fld"><span class="fl">Supply, whole tokens</span><input id="lsup" type="number" min="1" max="1000000000000000" step="1" value="1000000000" inputmode="numeric"></label>
+        <label class="fld"><span class="fl">Into the pool <b id="lpctv">80%</b> <span class="mute">at least half, by contract</span></span><input id="lpct" type="range" min="50" max="100" value="80"></label>
+        <div class="two">
+          <label class="fld"><span class="fl">Pair</span><select id="lpair"></select></label>
+          <label class="fld"><span class="fl" id="lpaml">ETH to seed</span><input id="lpamt" type="number" min="0" step="any" value="2" inputmode="decimal"></label>
+        </div>
+        <label class="fld" id="laddrw" hidden><span class="fl">Pair address</span><input id="laddr" type="text" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+        <div><span class="fl">Fee tier</span>
+          <div class="seg" role="radiogroup" aria-label="Fee tier">
+            <label><input type="radio" name="lfee" id="lf1" value="1"><span>0.01%</span></label>
+            <label><input type="radio" name="lfee" id="lf5" value="5"><span>0.05%</span></label>
+            <label><input type="radio" name="lfee" id="lf30" value="30" checked><span>0.30%</span></label>
+            <label><input type="radio" name="lfee" id="lf100" value="100"><span>1.00%</span></label>
+          </div>
+        </div>
+        <div><span class="fl">LP position</span>
+          <div class="seg" role="radiogroup" aria-label="LP position">
+            <label><input type="radio" name="llp" id="llp-keep" value="keep" checked><span>Send to me</span></label>
+            <label><input type="radio" name="llp" id="llp-burn" value="burn"><span>Burn it</span></label>
+          </div>
+        </div>
+        <label class="fld"><span class="fl">Note, stored on chain</span><textarea id="lnote" rows="2" maxlength="200">Liquidity first, then everything else.</textarea></label>
+        <p class="err" id="lerr" role="alert"></p>
+        <button class="btn pri wide" id="lgo" type="submit">Launch MOTH</button>
+      </form>
+      <div class="card lprev" id="lpv">
+        <span class="fl">Opening price</span>
+        <p class="op serif" id="lp-price"></p>
+        <p class="mute" id="lp-usd"></p>
+        <ol class="steps" id="lp-rows"></ol>
+        <ul class="guar">
+          <li>No owner</li><li>No mint function</li><li>No transfer fee</li><li>No pause or blacklist</li><li>No upgrade path</li>
+        </ul>
+      </div>
+    </div>
+    <div id="launched" hidden><h3 class="serif">Launched from this wallet</h3><div class="lgrid3" id="launched-list"></div></div>
+  </div>
+</section>
+
+<section class="band" id="equities">
+  <div class="wrap">
+    <div class="sh"><h2>Stocks as <em>the other side.</em></h2></div>
+    <p class="sub">Robinhood Chain carries tokenised equities, and a Uniswap pool will take any pair. Ladder into a stock, or price a new coin in one, so it climbs only when it outruns the share.</p>
+    <div class="eq" id="eq"></div>
+  </div>
+</section>
+
+<!-- pages:begin -->
+<section class="band pg" id="markets">
+  <div class="wrap">
+    <div class="sh"><h2>Markets, <em>read from the chain.</em></h2><span class="pg-src" id="mk-src"></span></div>
+    <p class="sub">Every Uniswap pool on Robinhood Chain that GeckoTerminal lists, and the built-in markets read straight from the chain when it does not answer. Pick one to chart it, then send it to the ladder to build a range.</p>
+    <div class="mk">
+      <div class="card mk-list">
+        <div class="bctl mk-ctl">
+          <input id="mk-q" type="search" placeholder="Search pair, stock or address" aria-label="Search markets" autocomplete="off">
+          <select id="mk-kind" aria-label="Filter markets"><option value="all">All pools</option><option value="stock">Stock pools</option><option value="eth">ETH pools</option></select>
+          <select id="mk-sort" aria-label="Sort markets"><option value="vol">24h volume</option><option value="tvl">TVL</option><option value="ch">24h change</option></select>
+        </div>
+        <div class="scroll mk-scroll"><table class="stack" id="mk-tab"><thead><tr><th>Pair</th><th>Price, 24h</th><th>24h volume</th><th>TVL</th></tr></thead><tbody></tbody></table></div>
+        <p class="note" id="mk-note"></p>
+      </div>
+      <div class="card mk-chart">
+        <div class="mk-h"><div class="pg-pair mk-pair" id="mk-pair"></div><div class="mk-px"><b id="mk-last" class="mono">—</b><span id="mk-ch"></span></div></div>
+        <div class="seg sm mk-tf" role="radiogroup" aria-label="Candle size">
+          <label><input type="radio" name="mktf" id="mktf-5s" value="5s"><span>5s</span></label>
+          <label><input type="radio" name="mktf" id="mktf-30s" value="30s"><span>30s</span></label>
+          <label><input type="radio" name="mktf" id="mktf-1m" value="1m" checked><span>1m</span></label>
+          <label><input type="radio" name="mktf" id="mktf-5m" value="5m"><span>5m</span></label>
+          <label><input type="radio" name="mktf" id="mktf-15m" value="15m"><span>15m</span></label>
+          <label><input type="radio" name="mktf" id="mktf-1h" value="1h"><span>1h</span></label>
+        </div>
+        <div class="mk-cv"><canvas id="mk-cv" aria-label="Candle chart of the selected market"></canvas><div class="tip" id="mk-tip" hidden></div><p class="mk-empty" id="mk-empty" hidden></p></div>
+        <p class="pg-src" id="mk-csrc"></p>
+        <div class="dact"><a class="btn" id="mk-exp" href="#" rel="noopener">Explorer</a><button class="btn pri" id="mk-ladder" type="button">Ladder this market</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band pg" id="stakes">
+  <div class="wrap">
+    <div class="sh"><h2>Stakes, <em>pledged, never moved.</em></h2></div>
+    <p class="sub">Your Uniswap positions on Robinhood Chain. A pledge is a record in HoodimusKeys: the NFT stays in your wallet, nothing is approved or locked, and the position keeps earning exactly as before. A position counts for one hood or profile at a time.</p>
+    <p class="pg-mode" data-mode></p>
+    <div class="st-list" id="st-list"></div>
+    <form class="card st-add" id="st-add" hidden>
+      <label class="fld"><span class="fl">Add a v4 position by id</span><input id="st-id" type="text" inputmode="numeric" placeholder="Position id, for example 4552690" autocomplete="off"></label>
+      <button class="btn" id="st-addb" type="submit" disabled>Add</button>
+      <p class="note">v3 positions are listed from the position manager itself. A v4 position manager cannot list what an address holds, so the ones minted here are remembered and any other can be added by its id. The id is the token id in your v4 mint transaction on the explorer, or in the Uniswap app under your position.</p>
+    </form>
+  </div>
+</section>
+
+<section class="band pg" id="desk">
+  <div class="wrap">
+    <div class="sh"><h2>Hood desk, <em>seats and shares.</em></h2><select id="dk-hood" class="pg-sel" aria-label="Hood"></select></div>
+    <p class="sub">A hood's 5% of every key trade splits evenly over its seats. Nothing is pushed: each member claims their own share, and a member who is removed is settled first. The owner fills seats, up to 64, and can hand the hood to a member.</p>
+    <p class="pg-mode" data-mode></p>
+    <div class="dk" id="dk">
+      <div class="card dk-a">
+        <div class="pg-head" id="dk-head"></div>
+        <dl class="pg-met" id="dk-rev"></dl>
+        <div class="dact"><button class="btn" id="dk-wd" type="button">Withdraw</button><button class="btn pri" id="dk-claim" type="button">Claim your share</button></div>
+        <p class="note" id="dk-early"></p>
+      </div>
+      <div class="card dk-b">
+        <h3 class="serif">Members</h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>Member</th><th>Joined at</th><th>Pending share</th><th></th></tr></thead><tbody id="dk-mt"></tbody></table></div>
+        <div id="dk-own" hidden>
+          <form class="pg-row" id="dk-addf"><label class="fld"><span class="fl">Add a member</span><input id="dk-addr" type="text" placeholder="0x address" autocomplete="off" spellcheck="false"></label><button class="btn" id="dk-add" type="submit">Add</button></form>
+          <form class="pg-row" id="dk-handf"><label class="fld"><span class="fl">Hand ownership to</span><select id="dk-to"></select></label><button class="btn" id="dk-hand" type="submit">Hand over</button></form>
+          <p class="note">A new member's share starts at the block they join: nothing earned before moves to them. Removing a member settles what they are owed to their withdrawable balance, and their pledges leave with them.</p>
+        </div>
+        <p class="note" id="dk-notown"></p>
+      </div>
+    </div>
+    <div class="card empty" id="dk-none" hidden><p>No hoods yet. Found the first one above.</p></div>
+  </div>
+</section>
+
+<section class="band pg" id="traders">
+  <div class="wrap">
+    <div class="sh"><h2>Traders, <em>a key market each.</em></h2><button class="btn sm" id="tr-claim" type="button">Claim your profile</button></div>
+    <p class="sub">Any address can claim one profile. It gets its own key market on the same squared curve, its 5% goes straight to the trader, and one key opens the trader's chat. Key #1 is minted to the trader for nothing.</p>
+    <p class="pg-mode" data-mode></p>
+    <div class="tr">
+      <div class="card tr-list">
+        <input id="tr-q" class="pg-in" type="search" placeholder="Search traders" aria-label="Search traders" autocomplete="off">
+        <ol class="tr-ol" id="tr-ol"></ol>
+      </div>
+      <div class="card tr-prof" id="tr-prof">
+        <div class="empty" id="tr-none" hidden><p>No profiles yet. Claim the first one.</p></div>
+        <div id="tr-body">
+        <div class="pg-head" id="tr-head"></div>
+        <dl class="pg-met" id="tr-met"></dl>
+        <div class="trade">
+          <div class="seg sm" role="radiogroup" aria-label="Side">
+            <label><input type="radio" name="trside" id="trs-buy" value="buy" checked><span>Buy</span></label>
+            <label><input type="radio" name="trside" id="trs-sell" value="sell"><span>Sell</span></label>
+          </div>
+          <div class="step"><button type="button" id="tr-minus" aria-label="One key fewer">−</button><input id="tr-n" type="number" min="1" max="1000" value="1" inputmode="numeric" aria-label="Number of keys"><button type="button" id="tr-plus" aria-label="One key more">+</button></div>
+        </div>
+        <dl class="quote" id="tr-q2"></dl>
+        <button class="btn pri wide" id="tr-go" type="button">Buy 1 key</button>
+        <p class="why" id="tr-why"></p>
+        <div class="pg-wd" id="tr-wdr" hidden><span>Fees you can withdraw <b class="mono" id="tr-wdv">0 ETH</b></span><button class="btn sm" id="tr-wd" type="button">Withdraw</button></div>
+        <div class="pg-chat">
+          <h4>Chat <span class="mute">one key to write</span></h4>
+          <ol id="tr-posts"></ol>
+          <form id="tr-form"><textarea id="tr-text" rows="2" aria-label="Write to this trader's holders"></textarea><div class="pg-cf"><span class="mono" id="tr-bytes">0 / 280 bytes</span><button class="btn" id="tr-send" type="submit">Post</button></div></form>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band pg" id="notes">
+  <div class="wrap">
+    <div class="sh"><h2>Notes, <em>public and permanent.</em></h2></div>
+    <p class="sub">Every hood and trader has a chat. Reading needs no wallet. Writing is a transaction: hold one key, or sit in the hood. 1 to 280 bytes, one post per block per author, and the text lives only in the receipt's event, so nothing can edit or delete it.</p>
+    <p class="pg-mode" data-mode></p>
+    <div class="nt">
+      <div class="card nt-feed">
+        <select id="nt-subj" class="pg-sel" aria-label="Chat to read"></select>
+        <ol class="nt-list" id="nt-list"></ol>
+        <button class="btn sm" id="nt-more" type="button" hidden>Read further back</button>
+        <p class="pg-src" id="nt-src"></p>
+        <form id="nt-form" class="nt-form">
+          <textarea id="nt-text" rows="2" aria-label="Write a post"></textarea>
+          <div class="pg-cf"><span class="mute" id="nt-who"></span><span class="mono" id="nt-bytes">0 / 280 bytes</span><button class="btn" id="nt-send" type="submit">Post</button></div>
+          <p class="note">Gas is paid by the author. Your wallet shows its estimate before you sign.</p>
+        </form>
+      </div>
+      <div class="card ac" id="activity">
+        <h3 class="serif">Activity</h3>
+        <div class="seg sm ac-f" role="radiogroup" aria-label="Show">
+          <label><input type="radio" name="acf" id="acf-all" value="all" checked><span>All</span></label>
+          <label><input type="radio" name="acf" id="acf-keys" value="keys"><span>Keys</span></label>
+          <label><input type="radio" name="acf" id="acf-posts" value="posts"><span>Posts</span></label>
+          <label><input type="radio" name="acf" id="acf-seats" value="seats"><span>Seats</span></label>
+          <label><input type="radio" name="acf" id="acf-rev" value="revenue"><span>Revenue</span></label>
+          <label><input type="radio" name="acf" id="acf-pl" value="pledges"><span>Pledges</span></label>
+        </div>
+        <ol class="ac-list" id="ac-list"></ol>
+        <button class="btn sm" id="ac-more" type="button" hidden>Read further back</button>
+        <p class="pg-src" id="ac-src"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band pg" id="deploy">
+  <div class="wrap">
+    <div class="sh"><h2>Contracts, <em>deployed by you.</em></h2></div>
+    <p class="sub">hoodimus runs three contracts of its own; everything else that touches your money is Uniswap's. None of the three has an owner, an admin or an upgrade path. All three are deployed on Robinhood Chain and their source is verified on Sourcify, which Blockscout shows on each contract page. Anyone can still deploy a copy from the section below: that is a transaction from your own wallet, you sign it and pay the gas, and the address is saved in your browser only.</p>
+    <div class="dp">
+      <div class="card">
+        <div class="scroll"><table class="stack" id="dp-tab"><thead><tr><th>Contract</th><th>Address in use</th><th>On chain</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="dact"><button class="btn sm" id="dp-reset" type="button" hidden>Forget saved addresses</button></div>
+      </div>
+      <div class="card dp-u"><h3 class="serif">Uniswap and shared</h3><ul id="dp-uni"></ul><p class="note">Each was checked for bytecode on chain 4663.</p></div>
+    </div>
+  </div>
+</section>
+
+<dialog id="dlg-claim" aria-labelledby="cl-h">
+  <form class="dlg" method="dialog">
+    <h3 id="cl-h" class="serif">Claim your profile</h3>
+    <p>One profile per address. It opens a key market in your name; key #1 is minted to you and costs nothing, and the 5% subject fee on every trade is credited to you.</p>
+    <label class="fld"><span class="fl">Name <span class="mono" id="cl-b">0 / 64 bytes</span></span><input id="cl-name" type="text" maxlength="64" autocomplete="off"></label>
+    <p class="err" id="cl-err"></p>
+    <div class="dact"><button class="btn" data-close type="button">Not now</button><button class="btn pri" id="cl-go" type="button">Claim</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-deploy" aria-labelledby="dd-h">
+  <form class="dlg" method="dialog">
+    <h3 id="dd-h" class="serif">Deploy</h3>
+    <p>Your wallet will show this transaction and its gas before anything is sent. The contract has no owner: once it is on chain, nobody, you included, can change its rules.</p>
+    <dl class="rv" id="dd-sum"></dl>
+    <div class="dact"><button class="btn" data-close type="button">Back</button><button class="btn pri" id="dd-go" type="button">Sign and deploy</button></div>
+  </form>
+</dialog>
+<!-- pages:end -->
+<section class="band" id="manual">
+  <div class="wrap">
+    <div class="sh"><h2>How it <em>actually works.</em></h2></div>
+    <div class="man">
+      <article class="card mblk">
+        <h3 class="serif">The ladder</h3>
+        <p>Each end of your range becomes a tick: the low end rounds down and the high end rounds up to the pool's tick spacing, so you always get at least the range you typed. The range is then cut into bins along that grid, never more than one per spacing step.</p>
+        <p>A bin below the price holds only the quote token, a bin above holds only the base token, and the one bin that contains the price needs both. Fund one side only and that bin is left out instead of being sent to revert.</p>
+        <p>Every bin is its own position, minted to your address through the canonical Uniswap position manager. On v3 they ride one <code>multicall</code>, on v4 one <code>modifyLiquidities</code>. Native ETH goes as value with a refund in the same batch, and every mint carries a 15-minute deadline.</p>
+      </article>
+      <article class="card mblk">
+        <h3 class="serif">Keys</h3>
+        <p>Key number <i>k</i> costs (<i>k</i> − 1)² ÷ 16,000 ETH, so key one is free and goes to the founder, and price climbs with the square of supply. Each trade adds 5% for the protocol and 5% for the hood, or takes them out of a sale.</p>
+        <p>Keys are balances inside the keys contract, not tokens. They cannot be moved or wrapped; you buy from the contract and sell back to it. The last key can never be sold, and an owner keeps at least one.</p>
+        <div class="scroll"><table id="ctab"><thead><tr><th>Supply</th><th>Next key</th><th>Buyer pays</th><th>Seller gets</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">ETH, computed in wei on this page. Buyer and seller figures include both fees.</p>
+      </article>
+      <article class="card mblk">
+        <h3 class="serif">Revenue split</h3>
+        <p>A hood's 5% of every key trade is shared evenly among its members. The contract keeps a running total per member, so a new member earns from the next trade on and nothing earned before they joined moves to them.</p>
+        <p>Nothing is pushed. Members claim their share when they choose, and nothing expires. Seats are capped at 64 and filled by the owner; a removed member is paid out first.</p>
+        <p>Ground on the Borough is pledged liquidity as a share of all Uniswap liquidity on the chain, valued at the current price. A ladder that has fully converted still counts.</p>
+      </article>
+      <article class="card mblk">
+        <h3 class="serif">Launch rules</h3>
+        <dl class="rules">
+          <div><dt>Supply</dt><dd>1 to 10<sup>15</sup> whole tokens, 18 decimals</dd></div>
+          <div><dt>Into the pool</dt><dd>at least 50% of supply</dd></div>
+          <div><dt>Name, symbol</dt><dd>1–64 bytes, 1–16 bytes</dd></div>
+          <div><dt>Fee tiers</dt><dd>0.01, 0.05, 0.30, 1.00%</dd></div>
+          <div><dt>Pair</dt><dd>ETH or any contract address</dd></div>
+          <div><dt>Opening price</dt><dd>√(pair ÷ coin) in Q64.96, set on chain</dd></div>
+          <div><dt>Launch fee</dt><dd>none beyond gas</dd></div>
+        </dl>
+        <p>Unburned liquidity belongs to whoever holds the LP position, and they can withdraw it. The board reads the live owner of every position, which makes that risk visible; it does not remove it.</p>
+      </article>
+    </div>
+    <div class="card contracts">
+      <h3 class="serif">Contracts it talks to on Robinhood Chain, 4663</h3>
+      <ul id="cons"></ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap fi">
+    <div>
+      <a class="brand" href="#top"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 2.5h19v19h-19zM8 8h8v8H8zM2.5 2.5 8 8M21.5 2.5 16 8M2.5 21.5 8 16M21.5 21.5 16 16"/></svg><span class="bn">hoodimus</span><span class="bt">.finance</span></a>
+      <p class="mute">Laddered Uniswap liquidity, hoods and launches on Robinhood Chain.</p>
+    </div>
+    <nav class="flinks" aria-label="Footer"><a href="#ladder">Ladder</a><a href="#markets">Markets</a><a href="#hoods">Hoods</a><a href="#desk">Hood desk</a><a href="#borough">Borough</a><a href="#stakes">Stakes</a><a href="#traders">Traders</a><a href="#notes">Notes</a><a href="#activity">Activity</a><a href="#launch">Launch</a><a href="#equities">Equities</a><a href="#deploy">Contracts</a><a href="#manual">Manual</a></nav>
+    <p class="club">2026 Hoodimus Builders Club</p>
+    <p class="tok"><b>$HOODIMUS</b> on Robinhood Chain · CA <a href="https://robinhoodchain.blockscout.com/token/0x31b1ED1236924226a9B6766dB557289625321373" target="_blank" rel="noopener">0x31b1ED1236924226a9B6766dB557289625321373</a> · <a href="https://ponsfamily.com/launchpad/0x31b1ed1236924226a9b6766db557289625321373" target="_blank" rel="noopener">Buy on ponsfamily.com</a> · Source on <a href="https://github.com/HoodimusFi" target="_blank" rel="noopener">github.com/HoodimusFi</a></p>
+    <p class="fine">hoodimus.finance is an independent project. It is not affiliated with, endorsed by or sponsored by Robinhood Markets, Inc., Uniswap Labs or Pontimus. Pools, prices, swaps, hoods, keys and launches are read from Robinhood Chain, and the pool list and 24-hour figures from GeckoTerminal. Nothing here is investment advice.</p>
+  </div>
+</footer>
+
+<dialog id="dlg-connect" aria-labelledby="cw-h">
+  <form class="dlg" method="dialog">
+    <h3 id="cw-h" class="serif">Connect</h3>
+    <div id="cw-off">
+      <p>Connect a wallet on Robinhood Chain, chain id 4663. hoodimus reads the chain and builds the calldata; your wallet shows every transaction in full before you sign it, and nothing here can move your funds without that signature.</p>
+      <div class="wl" id="cw-list"></div>
+      <p class="mute" id="cw-none" hidden>No wallet answered in this browser. Install one, or open hoodimus where your wallet runs. Inside the Claude preview frame a wallet extension may not be able to reach the page.</p>
+      <div class="dact"><button class="btn" data-close type="button">Not now</button></div>
+    </div>
+    <div id="cw-on" hidden>
+      <p class="mute" id="cw-kind"></p>
+      <p class="mono addr" id="cw-addr"></p>
+      <p class="cw-net" id="cw-net" hidden><span>Your wallet is on another network.</span> <button class="btn sm" id="cw-switch" type="button">Switch to Robinhood Chain</button></p>
+      <dl class="bal" id="cw-bal"></dl>
+      <div class="dact"><a class="btn" id="cw-exp" href="#" target="_blank" rel="noopener">Explorer</a><button class="btn" id="cw-out" type="button">Disconnect</button><button class="btn pri" data-close type="button">Done</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-review" aria-labelledby="rv-h">
+  <form class="dlg wide" method="dialog">
+    <h3 id="rv-h" class="serif">Review ladder</h3>
+    <dl class="rv" id="rv-sum"></dl>
+    <div class="scroll rvt"><table><thead><tr><th>Bin</th><th>Ticks</th><th>Price</th><th id="rv-t0">ETH</th><th id="rv-t1">USDG</th></tr></thead><tbody id="rv-bins"></tbody></table></div>
+    <p class="note">Minimums on each bin are zero on purpose: a bin is a resting order, and a partial fill is the point. Your wallet shows the full transaction before you sign it, and Robinhood Chain checks it first so a mint that would fail is never sent.</p>
+    <div class="dact"><button class="btn" data-close type="button">Back</button><button class="btn pri" id="rv-sign" type="button">Sign and mint</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-found" aria-labelledby="fd-h">
+  <form class="dlg" method="dialog">
+    <h3 id="fd-h" class="serif">Found a hood</h3>
+    <p>You become its owner and first member, and key #1 is minted to you at no cost. You fill the other 63 seats yourself.</p>
+    <label class="fld"><span class="fl">Name</span><input id="fname" type="text" maxlength="32" autocomplete="off" placeholder="Two to thirty-two characters"></label>
+    <p class="err" id="ferr" role="alert"></p>
+    <div class="dact"><button class="btn" data-close type="button">Cancel</button><button class="btn pri" id="fgo" type="submit">Found it</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/stocks.js"></script>
+<script src="js/abi.js"></script>
+<script src="js/chain.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/field.js"></script>
+<script src="js/ladder.js"></script>
+<script src="js/hoods.js"></script>
+<script src="js/borough.js"></script>
+<script src="js/launch.js"></script>
+<script src="js/keys.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
