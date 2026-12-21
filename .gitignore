@@ -1,0 +1,14 @@
+.DS_Store
+.claude/
+.vercel/
+node_modules/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/
+.env
+.env.*
+.vercel
+.env*
+.release/
+x-drafts/
