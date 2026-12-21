@@ -53,3 +53,9 @@
 .tag.bad{background:#ff6b6b1f;color:var(--bad)}
 @media (max-width:1060px){.db-g{grid-template-columns:minmax(0,1fr)}.db-chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.db-c .pg-met{grid-template-columns:repeat(2,minmax(0,1fr))}.db-c .pg-met div:last-child:nth-child(odd){grid-column:1/-1}.db-c{padding:16px}.db-h h3{font-size:24px}}
+
+/* With the two gold buttons the one-row header no longer fits the section links below ~1600px: give them their own row there, as the narrower layouts already do. */
+@media (max-width:1600px) and (min-width:1061px){
+  .nvi{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px 16px}
+  .links{order:3;flex-basis:100%;margin:0 -12px}
+}
