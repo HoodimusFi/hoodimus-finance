@@ -1,0 +1,30 @@
+/* gfx.css: glyph characters and the typewriter stages */
+.av{display:inline-block;flex:none;vertical-align:middle;overflow:visible}
+.av text{font-family:var(--mono)}
+#htab .av{margin-right:10px;vertical-align:-7px}
+.hsw{background:none!important;box-shadow:none!important;border-radius:0!important;width:auto!important;height:auto!important;display:inline-flex}
+.blbl .av{margin:-2px 0 -2px -3px}
+.blbl b{font-weight:inherit}
+.tip b .av{vertical-align:-6px;margin-right:7px}
+.ti .av{margin-right:1px}
+.ti i{display:none}
+.eqh{align-items:center}
+.eqh .av,.eqc svg.av{width:auto;height:auto;margin:0 2px 0 0}
+svg.av{max-width:none}
+.lc .av{float:right;margin:0 0 6px 10px}
+/* the glyph stages print their own background field; keep the frame quiet behind them */
+.stage,.kstage{background:radial-gradient(120% 90% at 50% 0%,#1b1c21,#121316 72%)}
+@media (prefers-reduced-motion:reduce){.av{animation:none}}
+/* narrow screens: each district is its character; the name opens on the selected one or on touch */
+@media (max-width:560px){
+  .blbl{padding:3px;gap:5px;font-size:12px}
+  .blbl:not(.on) b,.blbl:not(.on) span,.blbl:not(.on) em{display:none}
+  .blbl .av{margin:0}
+}
+/* the ladder: the fox above, the bins as a clean strip below it */
+#lstage{min-height:640px}
+#lstage .lbars{position:absolute;left:12px;right:12px;bottom:64px;height:156px;z-index:2;border-radius:12px;border:1px solid #ffffff14;background:linear-gradient(180deg,#121317ee,#0e0f12f6);touch-action:pan-y}
+#lstage .lbars canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#lstage .tip{z-index:6}
+@media (max-width:1060px){#lstage{min-height:600px}}
+@media (max-width:640px){#lstage{min-height:620px}#lstage .lbars{left:8px;right:8px;height:140px}}

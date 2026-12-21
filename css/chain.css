@@ -1,0 +1,71 @@
+/* The chain chip, the wallet picker and live/sample marks */
+.chain[data-s=terminal] i{background:var(--iris);box-shadow:0 0 0 3px #8e92ff26}
+.chain[data-s=offline] i{background:var(--dim);box-shadow:none}
+.chain[data-s=connecting] i{background:var(--dim);box-shadow:none;animation:hbpulse 1s ease-in-out infinite}
+.chain[data-s=live] i{animation:hbpulse 1.6s ease-in-out infinite}
+@keyframes hbpulse{50%{box-shadow:0 0 0 6px #c9f26b10}}
+#connect.demo small{font-size:11px;color:var(--mute);margin-left:4px}
+.wl{display:grid;gap:8px;margin:14px 0}
+.wbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:12px;font:500 16px/1.2 var(--sans);cursor:pointer;text-align:start}
+.wbtn:hover,.wbtn:focus-visible{border-color:var(--lime);outline:none}
+.wbtn:disabled{opacity:.6;cursor:progress}
+.wbtn img,.wbtn .wg{width:28px;height:28px;border-radius:7px;flex:none}
+.wbtn .wg{display:grid;place-items:center;background:var(--line);font:700 15px var(--mono);color:var(--lime)}
+.wbtn span{flex:1}
+.wbtn em{font:13px var(--mono);font-style:normal;color:var(--mute)}
+.cw-demo{margin:6px 0 4px;border-top:1px solid var(--line);padding-top:12px}
+.cw-demo summary{cursor:pointer;color:var(--mute);min-height:32px}
+.cw-demo .btn{margin-top:4px}
+.cw-net{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--ember)}
+.live-tag,.sample-tag{font:12px var(--mono);border-radius:999px;padding:2px 8px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.live-tag{color:var(--lime);border-color:#c9f26b55}
+@media (prefers-reduced-motion:reduce){.chain[data-s=live] i{animation:none}}
+
+/* views: one section group per page */
+main{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
+.links a[aria-current]{color:var(--ink)}
+
+/* $HOODIMUS on a brushed silver plate, with four screw heads */
+.plate{position:relative;flex:none;display:inline-grid;place-items:center;padding:5px 14px;border-radius:6px;
+  background:linear-gradient(180deg,#f4f5f7 0%,#c9ccd2 38%,#9da1a9 52%,#d9dce1 70%,#8d9199 100%),
+  repeating-linear-gradient(90deg,#ffffff14 0 1px,#0000000d 1px 3px);background-blend-mode:overlay;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #6d717a,0 1px 0 #00000080,0 4px 12px #00000059;border:1px solid #6f737b}
+.plate span{font:700 13px/1 var(--mono);letter-spacing:.06em;color:#2b2e34;text-shadow:0 1px 0 #ffffffb3,0 -1px 0 #00000026}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff,#7b7f87 70%);box-shadow:0 0 0 1px #5f636b}
+.plate::before{left:4px}.plate::after{right:4px}
+.ib{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);color:var(--ink);background:transparent;flex:none}
+.ib svg{width:17px;height:17px;fill:currentColor}
+.ib:hover,.ib:focus-visible{border-color:var(--lime);outline:none}
+.ib[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.club{margin:14px 0 4px;font:400 italic clamp(20px,2.4vw,26px)/1.1 var(--serif);color:var(--ink)}
+@media (max-width:640px){.plate{padding:4px 9px}.plate span{font-size:11px;letter-spacing:.03em}}
+@media (max-width:340px){.plate{display:none}}
+@media (max-width:640px){.ib{width:36px;height:36px}}
+
+/* panels let the background relief show through where it rises under the pointer */
+:root{--bg2:#16171bc4;--card:#1b1c21cc}
+.tkt a.ti{text-decoration:none}.tkt a.ti:hover b{color:var(--lime)}.ti.k-buy em{color:var(--lime)}.ti.k-sell em{color:var(--iris)}
+.vtag{margin-left:8px;padding:1px 7px;border:1px solid #c9f26b55;border-radius:999px;font:12px/1.5 var(--mono);color:var(--lime);text-decoration:none}.vtag:hover{border-color:var(--lime)}
+/* hero source line: what is live and where it comes from */
+.src{max-width:62ch;margin-left:auto;margin-right:auto;line-height:1.55}
+.src a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.src .live-tag{margin-right:6px}
+/* hood panel before any hood exists: no key market to trade, only the way to found one */
+.hp.none .kstage,.hp.none .trade,.hp.none #kq,.hp.none #ktrade,.hp.none #kwhy,.hp.none .chat{display:none}
+#hfound{margin-top:18px}
+.plate{text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.plate:hover,.plate:focus-visible{transform:translateY(-1px);outline:none;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #6d717a,0 1px 0 #00000080,0 6px 16px #c8ff5a33}
+/* the token's contract address, one click to copy */
+.ca{display:inline-flex;align-items:center;gap:6px;flex:none;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--dim);font:500 12px/1 var(--mono);cursor:pointer}
+.ca b{color:var(--lime);font-weight:700}
+.ca span{color:var(--ink)}
+.ca svg{width:13px;height:13px;fill:currentColor}
+.ca:hover,.ca:focus-visible{border-color:var(--lime);outline:none;color:var(--ink)}
+.ca.ok b{color:var(--ink)}
+.tok{margin:6px 0 0;font:400 12px/1.6 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.tok b{color:var(--ink)}
+.tok a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.tok a:hover{text-decoration-color:var(--lime)}
+@media (max-width:1180px){.ca span{display:none}}
+@media (max-width:640px){.ca{display:none}}
