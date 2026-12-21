@@ -1,0 +1,37 @@
+{
+  "chainId": 4663,
+  "deployer": "0x97832cE7fce6EeF87Fe0efA2c2DcaC638Bb67B90",
+  "contracts": {
+    "HoodimusKeys": {
+      "address": "0xE5dA78E63F5b1b4E6B1a54A83ac7D3A45354289b",
+      "tx": "0xed3568f660ec0c500c8c2bd769354cee68bcae60ab96e06eead0eef63ce4a137",
+      "block": 143364833
+    },
+    "HoodimusLaunch": {
+      "address": "0x4E08cDDA2B71cd1771bC382799B0A0AA06F51E85",
+      "tx": "0x42a63f670f03d74546bdaf1cc7bf2e6718f72d2d7b30812357da34d94d4db6c5",
+      "block": 143364839
+    },
+    "HoodimusRouter": {
+      "address": "0x55a44C8906F683e5af4ce8e64062BEc590DB4D00",
+      "tx": "0x0a5e11df5d8b84e327a36f89d7987d3b1a2c0086132724c5ec8d943c8a47dffe",
+      "block": 143364848
+    }
+  },
+  "constructorArgs": {
+    "HoodimusKeys": [
+      "0x73991a25C818Bf1f1128dEAaB1492D45638DE0D3",
+      "0x58daec3116aae6D93017bAAea7749052E8a04fA7",
+      "0x97832cE7fce6EeF87Fe0efA2c2DcaC638Bb67B90"
+    ],
+    "HoodimusLaunch": [
+      "0x1f7d7550B1b028f7571E69A784071F0205FD2EfA",
+      "0x73991a25C818Bf1f1128dEAaB1492D45638DE0D3",
+      "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"
+    ],
+    "HoodimusRouter": [
+      "0x1f7d7550B1b028f7571E69A784071F0205FD2EfA",
+      "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"
+    ]
+  }
+}
