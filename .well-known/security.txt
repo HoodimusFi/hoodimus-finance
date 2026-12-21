@@ -1,0 +1,5 @@
+Contact: https://x.com/HoodimusFi
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, id
+Canonical: https://hoodimus.finance/.well-known/security.txt
+Policy: https://hoodimus.finance/#manual
