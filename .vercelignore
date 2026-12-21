@@ -1,0 +1,9 @@
+.claude
+contracts
+.github
+.gitignore
+.vercelignore
+README.md
+LICENSE
+scripts
+.release
