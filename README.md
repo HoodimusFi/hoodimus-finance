@@ -212,7 +212,7 @@ Then open `http://127.0.0.1:4663`.
 
 Some networks answer DNS for `rpc.mainnet.chain.robinhood.com` with a block page (in Indonesia, Internet Positif does). A wallet that has that host as its Robinhood Chain RPC then cannot estimate gas or send, while the site, which reads through drpc, looks fine. The site asks the wallet for a block number after you connect. If that fails, the wallet panel shows **Give my wallet a working RPC**, which suggests `https://robinhood.drpc.org` to the wallet. You can also set that RPC yourself in the wallet's network settings. Reads on the site try drpc first and move to the official host when drpc is busy.
 
-To release, `sh scripts/release.sh .release` writes the tree from the last commit with every script and stylesheet URL stamped `?v=<commit>`, so browsers fetch new code on each deploy while the files can be cached for a year. Deploy that folder to any static host. hoodimus.finance runs on Vercel.
+To release, `sh scripts/release.sh .release` writes the tree from the last commit with every script and stylesheet URL stamped `?v=<commit>`, so browsers fetch new code on each deploy while the files can be cached for a year. Deploy that folder to any static host. hoodimus.finance runs on Vercel, deployed from that folder with the Vercel CLI. `vercel.json` turns off Vercel's deploy-on-push: a push would publish the unstamped tree, and browsers holding year-cached scripts from an older release would then run old and new code together.
 
 ## Security
 
