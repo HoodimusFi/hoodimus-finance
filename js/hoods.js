@@ -203,7 +203,7 @@ HB.init.push(() => {
     let msg = '', dis = false;
     if (!w) { btn.textContent = 'Connect to trade'; why.textContent = ''; btn.disabled = false; return; }
     const mine = held(h);
-    if (q.side === 'buy' && (w.bal.ETH || 0) < HB.eth(q.total)) { dis = true; msg = `Your wallet holds ${HB.amt(w.bal.ETH || 0)} ETH.`; }
+    if (q.side === 'buy' && w.bal.ETH != null && w.bal.ETH < HB.eth(q.total)) { dis = true; msg = `Your wallet holds ${HB.amt(w.bal.ETH)} ETH.`; } // unread balance: the wallet and the simulation decide
     if (q.side === 'sell') {
       if (!q.ok) { dis = true; msg = 'Supply never reaches zero: the last key cannot be sold.'; }
       else if (mine < q.n) { dis = true; msg = `You hold ${mine} ${mine === 1 ? 'key' : 'keys'} of ${h.name}.`; }

@@ -82,6 +82,8 @@ HB.init.push(() => {
       else rows.push(b);
     });
     mk.rows = rows;
+    HB.mkRows = rows;
+    HB.emit('markets', rows);
     // Real liquidity behind the hero line while no hood has pledged yet.
     const priced = rows.filter(r => r.tvl > 0);
     HB.liq = { tvl: priced.reduce((a, r) => a + r.tvl, 0), vol: rows.reduce((a, r) => a + (r.vol24 > 0 ? r.vol24 : 0), 0), n: priced.length, gecko: mk.gecko };
@@ -519,6 +521,7 @@ HB.init.push(() => {
       default: return [esc(x.k), ''];
     }
   };
+  HB.liveTxt = liveTxt;
   async function loadActivity(back) {
     const r = await K.activity(back).catch(() => ({ items: [] }));
     const items = (r.items || []).filter(x => acFilter === 'all' || GROUP[x.k] === acFilter).slice(0, 60);

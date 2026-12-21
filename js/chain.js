@@ -84,18 +84,35 @@
     if (at > now) await sleep(at - now);
   };
   const release = () => { open--; const w = waiters.shift(); if (w) w(); };
+  // Each read goes to the endpoint that answered last. A 429 waits and tries again; a refusal, a block page,
+  // a timeout or a body that is not JSON moves to the next endpoint. An answer from the chain itself (a revert,
+  // a bad argument) is final and is thrown as it came.
+  let ep = 0;
+  const busy = e => /rate|too many|capacity|exceed|timeout|timed out|unavailable|overload/i.test(e.message || '') && !/revert/i.test(e.message || '');
   async function direct(method, params) {
-    for (let t = 0; ; t++) {
-      await slot(PRI.has(method));
-      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
-      try {
-        const r = await fetch(C.rpc[0], { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: rid++, method, params }), signal: ctl.signal });
-        if (r.status === 429 && t < 4) { coolUntil = Date.now() + 1500 * (t + 1); continue; }
-        const j = await r.json();
-        if (j.error) throw new RpcError(j.error);
-        return j.result;
-      } finally { clearTimeout(to); release(); }
+    let last = null;
+    for (let k = 0; k < C.rpc.length; k++) {
+      const i = (ep + k) % C.rpc.length;
+      for (let t = 0; t < 3; t++) {
+        await slot(PRI.has(method));
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+        try {
+          const r = await fetch(C.rpc[i], { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: rid++, method, params }), signal: ctl.signal });
+          if (r.status === 429 && t < 2) { coolUntil = Date.now() + 1500 * (t + 1); continue; }
+          if (!r.ok) { last = new Error(`RPC ${r.status}`); break; }
+          const j = await r.json();
+          if (j.error && busy(j.error) && t < 2) { coolUntil = Date.now() + 1500 * (t + 1); continue; }
+          if (j.error && busy(j.error)) { last = new Error(j.error.message); break; }
+          ep = i;
+          if (j.error) throw new RpcError(j.error);
+          return j.result;
+        } catch (e) {
+          if (e instanceof RpcError) throw e;
+          last = e; break;
+        } finally { clearTimeout(to); release(); }
+      }
     }
+    throw last || new Error('No RPC endpoint answered');
   }
   let walletChain = null;
   K.rpc = async (method, params = []) => {
@@ -165,20 +182,30 @@
     return (tokens[lc(a)] = { address: a, symbol: String(g(0, 'symbol', '?')).slice(0, 16), name: String(g(1, 'name', '')).slice(0, 64), decimals: Number(g(2, 'decimals', 18)) });
   };
   K.balanceOf = async (t, acc) => BigInt(lc(t) === lc(ZERO) ? await K.rpc('eth_getBalance', [acc, 'latest']) : await K.call(t, iErc.encodeFunctionData('balanceOf', [acc])));
+  // The wallet object exists as soon as an account is connected. A busy RPC leaves a balance unread, never the
+  // wallet missing: without this, one 429 on a balance read made the site act as if no wallet were connected.
+  function walletFor(acc) {
+    if (!HB.wallet || HB.wallet.addr !== acc) HB.wallet = { real: true, addr: acc, bal: {}, raw: {}, keys: {}, pos: [] };
+    return HB.wallet;
+  }
+  let balRetry = null;
   async function refreshBalances() {
     const acc = K.account;
     if (!acc) return;
+    const w = walletFor(acc);
     const list = Object.values(tokens).filter(t => t.address !== ZERO);
-    const [eth, res] = await Promise.all([K.rpc('eth_getBalance', [acc, 'latest']), K.multicall(list.map(t => ({ to: t.address, data: iErc.encodeFunctionData('balanceOf', [acc]) })))]);
-    const bal = { ETH: Number(E.formatEther(BigInt(eth))) }, raw = { ETH: BigInt(eth) };
-    list.forEach((t, i) => {
-      if (!res[i].ok) return;
-      const v = BigInt(res[i].data);
-      if (v > 0n || ['USDG', 'WETH'].includes(t.symbol)) { bal[t.symbol] = Number(E.formatUnits(v, t.decimals)); raw[t.symbol] = v; }
+    const [eth, res] = await Promise.allSettled([K.rpc('eth_getBalance', [acc, 'latest']), list.length ? K.multicall(list.map(t => ({ to: t.address, data: iErc.encodeFunctionData('balanceOf', [acc]) }))) : []]);
+    if (K.account !== acc) return;
+    if (eth.status === 'fulfilled') { w.raw.ETH = BigInt(eth.value); w.bal.ETH = Number(E.formatEther(w.raw.ETH)); }
+    if (res.status === 'fulfilled') list.forEach((t, i) => {
+      if (!res.value[i] || !res.value[i].ok) return;
+      const v = BigInt(res.value[i].data);
+      if (v > 0n || ['USDG', 'WETH'].includes(t.symbol)) { w.bal[t.symbol] = Number(E.formatUnits(v, t.decimals)); w.raw[t.symbol] = v; }
+      else { delete w.bal[t.symbol]; delete w.raw[t.symbol]; }
     });
-    if (!HB.wallet || HB.wallet.addr !== acc) HB.wallet = { real: true, addr: acc, bal, raw, keys: {}, pos: [] };
-    else Object.assign(HB.wallet, { bal, raw });
     HB.emit('wallet');
+    // one quick retry when a read was turned away; the heartbeat keeps refreshing after that
+    if ((eth.status === 'rejected' || res.status === 'rejected') && !balRetry) balRetry = setTimeout(() => { balRetry = null; refreshBalances().catch(() => {}); }, 4000);
   }
   K.refreshBalances = refreshBalances;
 
@@ -202,6 +229,34 @@
       p.on('chainChanged', c => { if (K.provider !== p) return; walletChain = String(c).toLowerCase(); HB.emit('wallet'); emitChain(); });
     }
   }
+  const chainParams = () => ({ chainId: C.chainHex, chainName: C.name, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: [...new Set([C.walletRpc, ...C.rpc])], blockExplorerUrls: [C.explorer] });
+  // A wallet signs and sends through its own RPC for the chain. If that host is blocked on the user's network
+  // (see C.walletRpc), reads on the site still work but every transaction fails inside the wallet. Ask the wallet
+  // itself for a block number to find out, and offer to give it the reachable RPC.
+  const RPC_HINT = `Your wallet cannot reach Robinhood Chain through the RPC it has for it. Some networks block rpc.mainnet.chain.robinhood.com. Set the Robinhood Chain RPC in your wallet to ${C.walletRpc}, or press "Give my wallet a working RPC" in the wallet panel.`;
+  K.rpcHint = RPC_HINT;
+  K.walletRpcOk = null;
+  const netFail = e => e && e.code !== 4001 && /fetch|network|json-rpc|internal|timeout|timed out|certificate|ssl|could not|failed to|unreachable|econn|enotfound/i.test(`${e.message || ''} ${e.data && e.data.message || ''}`);
+  K.probeWalletRpc = async () => {
+    const p = K.provider;
+    if (!p || walletChain !== C.chainHex) return null;
+    const ok = await Promise.race([p.request({ method: 'eth_blockNumber' }).then(() => true, () => false), sleep(8000).then(() => false)]);
+    if (K.provider !== p) return null;
+    K.walletRpcOk = ok;
+    HB.emit('walletRpc', ok);
+    if (!ok) HB.toast(RPC_HINT);
+    return ok;
+  };
+  K.fixWalletRpc = async () => {
+    const p = K.provider;
+    if (!p) return false;
+    try { await p.request({ method: 'wallet_addEthereumChain', params: [chainParams()] }); }
+    catch (e) { if (e.code === 4001) { HB.toast('The wallet kept its RPC. Nothing was changed.'); return false; } }
+    walletChain = String(await p.request({ method: 'eth_chainId' }).catch(() => walletChain)).toLowerCase();
+    const ok = await K.probeWalletRpc();
+    if (ok) HB.toast('Your wallet reaches Robinhood Chain now.');
+    return ok;
+  };
   K.ensureChain = async () => {
     const p = K.provider;
     walletChain = String(await p.request({ method: 'eth_chainId' })).toLowerCase();
@@ -212,8 +267,8 @@
       // 4902 means the wallet does not know the chain yet. Some wallets wrap it in -32603 or only say so in words.
       const unknown = e.code === 4902 || (e.data && e.data.originalError && e.data.originalError.code === 4902) || /4902|unrecognized|not (been )?added|unknown chain|unsupported chain/i.test(e.message || '');
       if (!unknown) throw e;
-      // Wallets test the first RPC before they add a chain, so the official host goes first: it answers fast and does not rate-limit.
-      await p.request({ method: 'wallet_addEthereumChain', params: [{ chainId: C.chainHex, chainName: C.name, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: [C.walletRpc, C.rpc[0]], blockExplorerUrls: [C.explorer] }] });
+      // Wallets use the first RPC they are given, so it must be one every network can reach: see C.walletRpc.
+      await p.request({ method: 'wallet_addEthereumChain', params: [chainParams()] });
     }
     walletChain = String(await p.request({ method: 'eth_chainId' })).toLowerCase();
     return walletChain === C.chainHex;
@@ -230,8 +285,11 @@
       ls.set('hb.wallet', w.info.rdns || w.info.uuid);
       await K.ensureChain().catch(e => HB.toast(`Switch your wallet to Robinhood Chain (4663) to sign. ${e.message || ''}`));
       HB.wallet = null;
-      await refreshBalances().catch(() => {});
+      walletFor(K.account);
+      HB.emit('wallet');
       HB.emit('account');
+      refreshBalances().catch(() => {});
+      K.probeWalletRpc().catch(() => {});
       tick();
       return K.account;
     } catch (e) {
@@ -256,8 +314,11 @@
       bind(w);
       K.account = E.getAddress(a[0]);
       walletChain = String(await w.provider.request({ method: 'eth_chainId' })).toLowerCase();
-      await refreshBalances();
+      walletFor(K.account);
+      HB.emit('wallet');
       HB.emit('account');
+      refreshBalances().catch(() => {});
+      K.probeWalletRpc().catch(() => {});
     } catch (e) {}
   }
 
@@ -282,7 +343,12 @@
     let hash;
     HB.toast(`${label}: confirm in ${K.walletName || 'your wallet'}.`);
     try { hash = await K.provider.request({ method: 'eth_sendTransaction', params: [tx] }); }
-    catch (e) { HB.toast(e.code === 4001 ? `${label}: rejected in the wallet. Nothing was sent.` : `${label}: ${e.message || e}`); return null; }
+    catch (e) {
+      if (e.code === 4001) HB.toast(`${label}: rejected in the wallet. Nothing was sent.`);
+      else if (netFail(e)) { K.walletRpcOk = false; HB.emit('walletRpc', false); HB.toast(`${label}: nothing was sent. ${RPC_HINT}`); }
+      else HB.toast(`${label}: ${e.message || e}`);
+      return null;
+    }
     HB.toast(`${label}: sent ${HB.short(hash)}, waiting for the block.`);
     const r = await K.wait(hash);
     if (!r) { HB.toast(`${label}: not confirmed yet. Check ${HB.short(hash)} on the explorer.`); return null; }

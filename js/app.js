@@ -14,7 +14,7 @@ HB.init.push(() => {
     const w = HB.wallet;
     $('#cw-kind').textContent = `${K.walletName || 'Wallet'} on Robinhood Chain`;
     $('#cw-addr').textContent = w.addr;
-    $('#cw-bal').innerHTML = Object.entries(w.bal).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${HB.amt(v)}</dd></div>`).join('');
+    $('#cw-bal').innerHTML = Object.entries(w.bal).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${HB.amt(v)}</dd></div>`).join('') || '<div><dt>ETH</dt><dd>reading…</dd></div>';
     $('#cw-exp').hidden = !w.real;
     $('#cw-exp').href = w.real ? `${K.C.explorer}/address/${w.addr}` : '#';
     K && K.provider && w.real && K.provider.request({ method: 'eth_chainId' }).then(c => { $('#cw-net').hidden = String(c).toLowerCase() === K.C.chainHex; }).catch(() => {});
@@ -35,6 +35,14 @@ HB.init.push(() => {
     const a = await K.connect(b.dataset.w);
     b.disabled = false;
     if (a) { dc.close(); HB.toast(`Connected ${HB.short(a)} on Robinhood Chain.`); }
+  });
+  const rpcRow = () => { $('#cw-rpc').hidden = !(HB.wallet && K.walletRpcOk === false); };
+  HB.on('walletRpc', rpcRow);
+  HB.on('wallet', rpcRow);
+  $('#cw-fixrpc').addEventListener('click', async e => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    try { await K.fixWalletRpc(); } finally { b.disabled = false; rpcRow(); }
   });
   $('#cw-switch').addEventListener('click', async e => { e.preventDefault(); try { await K.ensureChain(); fillOn(); } catch (x) { HB.toast(x.message || 'The wallet did not switch.'); } });
   $('#cw-out').addEventListener('click', e => {
@@ -257,7 +265,7 @@ HB.init.push(() => {
 
   /* ---------- views: one page per section, as on Pontimus, routed on the hash so each can be bookmarked ---------- */
   const VIEWS = {
-    ladder: ['top', 'anatomy'], markets: ['markets'], hoods: ['hoods', 'desk'], borough: ['borough'], stakes: ['stakes'],
+    ladder: ['top', 'anatomy'], dashboard: ['dashboard'], markets: ['markets'], hoods: ['hoods', 'desk'], borough: ['borough'], stakes: ['stakes'],
     traders: ['traders'], notes: ['notes'], launch: ['launch'], equities: ['equities'], manual: ['manual', 'deploy'],
   };
   const secs = $$('main > section');
@@ -276,7 +284,7 @@ HB.init.push(() => {
     curView = v;
     secs.forEach(s => { s.hidden = !VIEWS[v].includes(s.id); });
     document.body.dataset.view = v;
-    $$('.links a, .flinks a').forEach(a => a.toggleAttribute('aria-current', viewOf(a.getAttribute('href').slice(1)) === v));
+    $$('.links a, .flinks a, .nvr .gold').forEach(a => a.toggleAttribute('aria-current', viewOf(a.getAttribute('href').slice(1)) === v));
     const el = id && document.getElementById(id);
     if (el && !VIEWS[id] && !VIEWS[v].includes(id)) el.scrollIntoView();
     else if (changed) scrollTo(0, 0);

@@ -4,9 +4,11 @@
     chainId: 4663,
     chainHex: '0x1237',
     name: 'Robinhood Chain',
-    // drpc answers browsers (CORS) and keeps up with the head; the official host is the wallet default.
+    // drpc answers browsers (CORS) from every network we have tried. Some ISPs send robinhood.com hosts to a block
+    // page by DNS (Indonesia's Internet Positif does it to rpc.mainnet.chain.robinhood.com), so the official host is
+    // the fallback for reads and the second RPC a wallet gets, never the first.
     rpc: ['https://robinhood.drpc.org', 'https://rpc.mainnet.chain.robinhood.com'],
-    walletRpc: 'https://rpc.mainnet.chain.robinhood.com',
+    walletRpc: 'https://robinhood.drpc.org',
     explorer: 'https://robinhoodchain.blockscout.com',
     logSpan: 100, // drpc free plan: eth_getLogs ranges up to 100 blocks
     blockTime: 0.11,
